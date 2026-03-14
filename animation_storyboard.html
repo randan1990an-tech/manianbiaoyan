@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>二年级课桌操动画分镜 —《少年》马年主题版</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;700;900&display=swap');
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --red: #D4213D;
+  --gold: #F0C040;
+  --dark: #1A1A2E;
+  --cream: #FFF8F0;
+  --blue: #4A90D9;
+  --green: #5CB85C;
+  --pink: #FF8FAB;
+}
+
+body {
+  font-family: 'Noto Sans SC', sans-serif;
+  background: var(--cream);
+  color: var(--dark);
+  overflow-x: hidden;
+}
+
+.hero {
+  background: linear-gradient(135deg, var(--red) 0%, #8B1A2B 50%, var(--dark) 100%);
+  color: white;
+  padding: 60px 20px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '🐴';
+  position: absolute;
+  font-size: 200px;
+  opacity: 0.08;
+  top: -30px;
+  right: -20px;
+  transform: rotate(-15deg);
+}
+
+.hero h1 {
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: clamp(28px, 5vw, 52px);
+  margin-bottom: 10px;
+  text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+}
+
+.hero .subtitle {
+  font-size: clamp(14px, 2.5vw, 20px);
+  opacity: 0.9;
+  font-weight: 300;
+}
+
+.hero .badge {
+  display: inline-block;
+  background: var(--gold);
+  color: var(--dark);
+  padding: 6px 18px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 14px;
+  margin-top: 15px;
+}
+
+.info-bar {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+  background: white;
+  border-bottom: 3px solid var(--gold);
+}
+
+.info-item {
+  text-align: center;
+  min-width: 100px;
+}
+
+.info-item .num {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--red);
+}
+
+.info-item .label {
+  font-size: 12px;
+  color: #666;
+}
+
+.section-title {
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: clamp(22px, 4vw, 36px);
+  text-align: center;
+  margin: 40px 0 10px;
+  color: var(--red);
+  position: relative;
+}
+
+.section-title::after {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 4px;
+  background: var(--gold);
+  margin: 8px auto 0;
+  border-radius: 2px;
+}
+
+.layout-section {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Seat layout canvas */
+.seat-canvas {
+  background: #4CAF50;
+  border-radius: 16px;
+  padding: 30px 20px 20px;
+  position: relative;
+  overflow: hidden;
+  margin: 20px auto;
+  max-width: 700px;
+}
+
+.seat-canvas::before {
+  content: '🏟️ 操场视角（从观众席看向舞台）';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: rgba(255,255,255,0.7);
+  white-space: nowrap;
+}
+
+.seat-grid {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: 4px;
+  max-width: 600px;
+  margin: 20px auto 10px;
+}
+
+.seat {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(7px, 1.2vw, 11px);
+  font-weight: 700;
+  color: white;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.seat:hover {
+  transform: scale(1.3);
+  z-index: 10;
+}
+
+.seat.boy { background: var(--blue); }
+.seat.girl { background: var(--pink); }
+.seat.aisle { background: transparent; }
+.seat.teacher { background: var(--gold); color: var(--dark); border-radius: 50%; }
+
+.seat-legend {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 10px;
+}
+
+.seat-legend span {
+  font-size: 12px;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.seat-legend .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+/* Timeline */
+.timeline {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.phase {
+  background: white;
+  border-radius: 16px;
+  margin-bottom: 24px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  border-left: 5px solid var(--red);
+  transition: box-shadow 0.3s;
+}
+
+.phase:hover {
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+}
+
+.phase-header {
+  background: linear-gradient(90deg, var(--red), #E8475A);
+  color: white;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.phase-header .time {
+  background: var(--gold);
+  color: var(--dark);
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.phase-header h3 {
+  font-size: clamp(15px, 2.5vw, 20px);
+  flex: 1;
+}
+
+.phase-header .horse-icon {
+  font-size: 24px;
+}
+
+.phase-body {
+  padding: 20px;
+}
+
+.phase-body.collapsed {
+  display: none;
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .action-grid { grid-template-columns: 1fr; }
+}
+
+.action-card {
+  background: #F8F9FA;
+  border-radius: 12px;
+  padding: 16px;
+  border: 2px solid transparent;
+  transition: border-color 0.3s;
+}
+
+.action-card:hover {
+  border-color: var(--gold);
+}
+
+.action-card .role {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.action-card .role.all { color: var(--red); }
+.action-card .role.boys { color: var(--blue); }
+.action-card .role.girls { color: var(--pink); }
+.action-card .role.wave { color: var(--green); }
+
+.action-card .desc {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.action-card .beat {
+  font-size: 12px;
+  color: #999;
+  margin-top: 6px;
+}
+
+/* Animation preview */
+.anim-preview {
+  background: #2D5A3D;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 16px 0;
+  position: relative;
+  min-height: 200px;
+  overflow: hidden;
+}
+
+.anim-preview .label {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  font-size: 10px;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.anim-dots {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: 3px;
+  max-width: 500px;
+  margin: 20px auto 0;
+}
+
+.anim-dot {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.anim-dot.boy { background: var(--blue); }
+.anim-dot.girl { background: var(--pink); }
+.anim-dot.aisle { background: transparent; }
+
+/* Animation states */
+.anim-dots.state-stand .anim-dot:not(.aisle) { transform: translateY(-8px); }
+.anim-dots.state-arms-up .anim-dot:not(.aisle) { transform: translateY(-12px) scale(1.2); }
+.anim-dots.state-lean-left .anim-dot.boy { transform: translateX(-6px) rotate(-15deg); }
+.anim-dots.state-lean-left .anim-dot.girl { transform: translateX(6px) rotate(15deg); }
+.anim-dots.state-wave .anim-dot:not(.aisle) { animation: wave 1s ease-in-out infinite; }
+.anim-dots.state-jump .anim-dot:not(.aisle) { animation: jump 0.6s ease-in-out infinite alternate; }
+.anim-dots.state-fan .anim-dot:not(.aisle) { transform: scale(1.3); border-radius: 4px; background: var(--red) !important; }
+
+@keyframes wave {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes jump {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(-15px) scale(1.1); }
+}
+
+.play-btn {
+  display: block;
+  margin: 10px auto;
+  background: var(--gold);
+  color: var(--dark);
+  border: none;
+  padding: 8px 24px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.play-btn:hover { transform: scale(1.05); }
+
+/* Horse elements callout */
+.horse-callout {
+  background: linear-gradient(135deg, #FFF5E6, #FFF0D6);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 20px;
+  margin: 20px auto;
+  max-width: 800px;
+}
+
+.horse-callout h4 {
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 22px;
+  color: var(--red);
+  margin-bottom: 12px;
+}
+
+.horse-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.horse-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.horse-item .emoji {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+/* Props section */
+.props-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 0 20px;
+}
+
+.prop-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px 16px;
+  text-align: center;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  border-top: 4px solid var(--red);
+}
+
+.prop-card .icon {
+  font-size: 40px;
+  margin-bottom: 8px;
+}
+
+.prop-card .name {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.prop-card .detail {
+  font-size: 12px;
+  color: #666;
+  line-height: 1.4;
+}
+
+/* Footer */
+.footer {
+  background: var(--dark);
+  color: rgba(255,255,255,0.6);
+  text-align: center;
+  padding: 30px 20px;
+  font-size: 13px;
+  margin-top: 40px;
+}
+
+.footer strong {
+  color: var(--gold);
+}
+
+/* Collapse toggle */
+.toggle-icon {
+  font-size: 18px;
+  transition: transform 0.3s;
+}
+
+.toggle-icon.open {
+  transform: rotate(180deg);
+}
+
+.counts-note {
+  text-align: center;
+  font-size: 13px;
+  color: #888;
+  margin: 10px 0;
+  line-height: 1.6;
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🐴 二年级《少年》课桌操 · 马年主题版</h1>
+  <p class="subtitle">44人班级 · 课桌椅编排 · 完整分镜动画方案</p>
+  <div class="badge">背景音乐：梦然《少年》 · 时长约3分59秒</div>
+</div>
+
+<div class="info-bar">
+  <div class="info-item"><div class="num">44</div><div class="label">总人数</div></div>
+  <div class="info-item"><div class="num">22</div><div class="label">男生(蓝)</div></div>
+  <div class="info-item"><div class="num">22</div><div class="label">女生(粉)</div></div>
+  <div class="info-item"><div class="num">8</div><div class="label">编排段落</div></div>
+  <div class="info-item"><div class="num">🐴</div><div class="label">马年主题</div></div>
+</div>
+
+<!-- SEAT LAYOUT -->
+<div class="section-title">座位布局（俯视图）</div>
+<p class="counts-note">8排×5列 + 中间过道 · 男女交替排列<br>每人一桌一椅 · 课桌上放置红色折扇道具</p>
+
+<div class="seat-canvas">
+  <div class="seat-grid" id="seatGrid"></div>
+  <div class="seat-legend">
+    <span><span class="dot" style="background:var(--blue)"></span> 男生</span>
+    <span><span class="dot" style="background:var(--pink)"></span> 女生</span>
+    <span><span class="dot" style="background:var(--gold); border-radius:50%"></span> 领操员</span>
+  </div>
+</div>
+
+<!-- HORSE YEAR ELEMENTS -->
+<div class="section-title">🐴 马年元素设计</div>
+<div class="horse-callout">
+  <h4>融入马年的5大特色设计</h4>
+  <div class="horse-items">
+    <div class="horse-item"><span class="emoji">🎏</span><div><strong>红色折扇</strong><br>每人一把红折扇，扇面印金色马头纹样，关键段落展扇亮相</div></div>
+    <div class="horse-item"><span class="emoji">🧣</span><div><strong>红色丝带</strong><br>系在手腕，做手臂动作时如骏马飘鬃，灵动飞扬</div></div>
+    <div class="horse-item"><span class="emoji">🎵</span><div><strong>"驾！"口号</strong><br>副歌高潮处全体齐喊"驾！"配合挥鞭动作</div></div>
+    <div class="horse-item"><span class="emoji">🏇</span><div><strong>骑马舞步</strong><br>改编经典骑马舞，站立时双手握缰、上下颠动</div></div>
+    <div class="horse-item"><span class="emoji">🔴</span><div><strong>课桌装饰</strong><br>桌面铺红色中国结桌布条，桌角贴金色马形剪纸</div></div>
+  </div>
+</div>
+
+<!-- PROPS -->
+<div class="section-title">道具清单</div>
+<div class="props-grid">
+  <div class="prop-card"><div class="icon">🪭</div><div class="name">红折扇 ×44</div><div class="detail">金色马纹扇面<br>开扇约30cm</div></div>
+  <div class="prop-card"><div class="icon">🧣</div><div class="name">红丝带 ×44</div><div class="detail">60cm长<br>绑手腕</div></div>
+  <div class="prop-card"><div class="icon">🎋</div><div class="name">中国结桌布条 ×44</div><div class="detail">红底金纹<br>铺桌面</div></div>
+  <div class="prop-card"><div class="icon">✂️</div><div class="name">马形剪纸 ×88</div><div class="detail">金色<br>每桌2个</div></div>
+</div>
+
+<!-- TIMELINE -->
+<div class="section-title">完整编排分镜（8段）</div>
+<p class="counts-note">点击各段落标题可展开/收起详细动作 · 点击"播放动画"可预览队形变化</p>
+
+<div class="timeline" id="timeline"></div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <strong>二年级课桌操《少年》马年主题版</strong> · 全班44人编排方案<br>
+  建议排练周期：2周（每天课间操时间20分钟）<br>
+  配套文档：《老师指导手册》另附
+</div>
+
+<script>
+// Generate seat grid
+const grid = document.getElementById('seatGrid');
+// 8 rows x 5+1+5 = 11 columns (col 6 is aisle)
+// Alternating boy/girl per row
+const rows = 8;
+for (let r = 0; r < rows; r++) {
+  for (let c = 0; c < 11; c++) {
+    const div = document.createElement('div');
+    if (c === 5) {
+      div.className = 'seat aisle';
+      // Mark the front-center as teacher position
+      if (r === 0) {
+        div.className = 'seat teacher';
+        div.textContent = '领';
+      }
+    } else {
+      const actualCol = c > 5 ? c - 1 : c;
+      const isEvenSeat = (r + actualCol) % 2 === 0;
+      div.className = `seat ${isEvenSeat ? 'boy' : 'girl'}`;
+      const seatNum = r * 10 + (c > 5 ? c - 1 : c) + 1;
+      div.textContent = seatNum > 44 ? '' : seatNum;
+      if (seatNum > 44) div.style.visibility = 'hidden';
+    }
+    grid.appendChild(div);
+  }
+}
+
+// Phase data
+const phases = [
+  {
+    time: '0:00-0:15',
+    title: '前奏 · 静待晨光',
+    icon: '🌅',
+    actions: [
+      { role: 'all', label: '全体', desc: '端坐课桌前，双手交叠放桌上，低头闭眼。红折扇合拢竖放桌面右侧。', beat: '前奏4小节' },
+      { role: 'wave', label: '波浪', desc: '从第1排到第8排，依次抬头→睁眼→微笑，形成"晨光唤醒"的波浪效果，每排间隔2拍。', beat: '逐排唤醒' },
+    ],
+    animState: 'state-stand'
+  },
+  {
+    time: '0:15-0:42',
+    title: '第一段主歌 · 骏马初醒',
+    icon: '🐴',
+    actions: [
+      { role: 'all', label: '全体', desc: '双手撑桌慢慢站起，做"伸懒腰"动作——双臂向上伸展，手腕上的红丝带飘动。', beat: '第1-2句歌词' },
+      { role: 'boys', label: '男生', desc: '双手做"握缰绳"姿势（拳头在胸前），身体随节拍上下轻颠，模拟骑马。', beat: '第3-4句歌词' },
+      { role: 'girls', label: '女生', desc: '双手在头两侧做"马耳朵"造型（手掌竖立），随节拍左右摆动头部。', beat: '第3-4句歌词' },
+      { role: 'all', label: '全体', desc: '右手拿起折扇（合拢状态），在身前画一个大圆，模拟"套马的绳索"。', beat: '过渡2拍' },
+    ],
+    animState: 'state-arms-up'
+  },
+  {
+    time: '0:42-1:12',
+    title: '第一段副歌 · 万马奔腾',
+    icon: '🔥',
+    actions: [
+      { role: 'all', label: '全体', desc: '"我还是从前那个少年"——右手持折扇在头顶展开！全体亮扇，金色马纹闪耀。齐喊"驾！"', beat: '副歌第1句 · 高潮' },
+      { role: 'wave', label: '波浪', desc: '展扇后，从左到右做"扇浪"——每列依次将扇子从左挥到右，形成奔马般的波浪。', beat: '副歌第2句' },
+      { role: 'boys', label: '男生', desc: '左手叉腰，右手持扇前指，做"将军指挥"造型，身体面向右侧45度。', beat: '副歌第3句' },
+      { role: 'girls', label: '女生', desc: '双手持扇在胸前交叉呈"X"形，然后向两侧打开做"展翅"动作。', beat: '副歌第3句' },
+    ],
+    animState: 'state-fan'
+  },
+  {
+    time: '1:12-1:40',
+    title: '第二段主歌 · 策马扬鞭',
+    icon: '🏇',
+    actions: [
+      { role: 'all', label: '全体', desc: '折扇合拢，右手握扇如握马鞭。坐下→站起→坐下，模拟骑马颠簸，节奏感强。', beat: '第1-2句歌词' },
+      { role: 'all', label: '全体', desc: '右手"挥鞭"——折扇从右上方画弧挥向左下方，身体随之转动。连做3次。', beat: '第3句歌词' },
+      { role: 'boys', label: '男生(奇数排)', desc: '站到椅子左侧，做"牵马"动作——左手前伸如牵缰，右脚做踏步。', beat: '第4句歌词' },
+      { role: 'girls', label: '女生(偶数排)', desc: '站到椅子右侧，双手背后握扇，做小碎步原地跑——模拟马蹄声。', beat: '第4句歌词' },
+    ],
+    animState: 'state-lean-left'
+  },
+  {
+    time: '1:40-2:10',
+    title: '第二段副歌 · 千军万马',
+    icon: '⚡',
+    actions: [
+      { role: 'all', label: '全体', desc: '"我还是从前那个少年"——重复亮扇，但这次加上跺脚！右脚重踏地面，配合齐喊"驾！驾！"两声。', beat: '副歌第1句 · 双倍力量' },
+      { role: 'wave', label: '队形变化', desc: '奇数排同学站起，偶数排同学坐下——形成"高低交错"的马队阵型。持扇手臂左右挥动。', beat: '副歌第2-3句' },
+      { role: 'all', label: '全体', desc: '全体站起，双手持扇上举，身体向右转90度→向左转90度→回正，三拍完成。', beat: '副歌第4句' },
+      { role: 'all', label: '全体', desc: '折扇合拢放回桌面，双手拍桌面3下（啪-啪-啪），模拟马蹄声。', beat: '过渡段' },
+    ],
+    animState: 'state-jump'
+  },
+  {
+    time: '2:10-2:50',
+    title: 'Bridge · 夜奔',
+    icon: '🌙',
+    actions: [
+      { role: 'all', label: '全体', desc: '坐下，双手交叉放桌面。随音乐轻柔段落，头部缓缓左→右→左摆动，如马儿休憩。', beat: '桥段第1-2句' },
+      { role: 'girls', label: '女生', desc: '右手轻拿折扇半开，遮住下半脸，只露眼睛，左右看——古典仕女骑马造型。', beat: '桥段第3句' },
+      { role: 'boys', label: '男生', desc: '双手做"拉弓射箭"动作——左手前推、右手后拉至耳旁，转换三个方向（左/前/右）。', beat: '桥段第3句' },
+      { role: 'wave', label: '呼吸灯', desc: '全场灯光配合（如有条件）：从中间向两侧，同学们依次低头→抬头，形成"呼吸"节奏。', beat: '桥段第4句' },
+    ],
+    animState: 'state-wave'
+  },
+  {
+    time: '2:50-3:30',
+    title: '最终副歌 · 马到成功',
+    icon: '🏆',
+    actions: [
+      { role: 'all', label: '全体', desc: '全员弹起站立！右手持扇高举过头展开，左手叉腰。齐喊"少年！驾！"声音洪亮。', beat: '最终副歌第1句 · 最强音' },
+      { role: 'wave', label: '大波浪', desc: '从第1排到第8排，逐排向后仰→回正，形成巨大的"奔腾波浪"，间隔1拍。', beat: '最终副歌第2句' },
+      { role: 'boys', label: '男生', desc: '右手持扇，做大幅度"挥旗"动作——从左下到右上画大弧线，身体跟随倾斜。', beat: '最终副歌第3句' },
+      { role: 'girls', label: '女生', desc: '双手持扇在头顶拼成"V"字形，脚下做小跳步（左-右-左-右），活力十足。', beat: '最终副歌第3句' },
+    ],
+    animState: 'state-jump'
+  },
+  {
+    time: '3:30-3:59',
+    title: '尾声 · 一马当先',
+    icon: '🎆',
+    actions: [
+      { role: 'all', label: '全体', desc: '音乐渐弱。全体将折扇在身前缓缓合拢，双手捧扇于胸前，如捧宝马。', beat: '尾声第1-2句' },
+      { role: 'wave', label: '定格造型', desc: '从外圈到内圈（第1/8排→第4/5排）依次坐下，最后只剩中间4人站立。', beat: '尾声第3句' },
+      { role: 'all', label: '最后4人', desc: '中间4位同学高举折扇拼成"马"字造型（需提前练习站位），其余同学桌上撑头微笑看向他们。', beat: '最后一个音' },
+      { role: 'all', label: '全体', desc: '音乐结束，全体起立，鞠躬致谢。折扇统一收至右手垂放体侧。全剧终。', beat: '结束' },
+    ],
+    animState: 'state-stand'
+  },
+];
+
+// Render timeline
+const timeline = document.getElementById('timeline');
+phases.forEach((phase, idx) => {
+  const roleColors = { all: 'all', boys: 'boys', girls: 'girls', wave: 'wave' };
+  const roleNames = { all: '全体动作', boys: '男生动作', girls: '女生动作', wave: '队形/特效' };
+
+  const actionsHTML = phase.actions.map(a => `
+    <div class="action-card">
+      <div class="role ${roleColors[a.role]}">${a.label}</div>
+      <div class="desc">${a.desc}</div>
+      <div class="beat">🎵 ${a.beat}</div>
+    </div>
+  `).join('');
+
+  // Animation preview dots
+  let dotsHTML = '';
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 11; c++) {
+      if (c === 5) {
+        dotsHTML += '<div class="anim-dot aisle"></div>';
+      } else {
+        const actualCol = c > 5 ? c - 1 : c;
+        const isEven = (r + actualCol) % 2 === 0;
+        const seatNum = r * 10 + actualCol + 1;
+        if (seatNum <= 44) {
+          dotsHTML += `<div class="anim-dot ${isEven ? 'boy' : 'girl'}"></div>`;
+        } else {
+          dotsHTML += '<div class="anim-dot aisle"></div>';
+        }
+      }
+    }
+  }
+
+  const phaseHTML = `
+    <div class="phase">
+      <div class="phase-header" onclick="togglePhase(${idx})">
+        <span class="time">${phase.time}</span>
+        <h3>${phase.icon} ${phase.title}</h3>
+        <span class="toggle-icon" id="toggle-${idx}">▼</span>
+      </div>
+      <div class="phase-body" id="body-${idx}">
+        <div class="action-grid">${actionsHTML}</div>
+        <div class="anim-preview">
+          <div class="label">队形预览</div>
+          <div class="anim-dots" id="dots-${idx}">${dotsHTML}</div>
+          <button class="play-btn" onclick="playAnim(${idx}, '${phase.animState}')">▶ 播放动画效果</button>
+        </div>
+      </div>
+    </div>
+  `;
+  timeline.insertAdjacentHTML('beforeend', phaseHTML);
+});
+
+function togglePhase(idx) {
+  const body = document.getElementById(`body-${idx}`);
+  const icon = document.getElementById(`toggle-${idx}`);
+  body.classList.toggle('collapsed');
+  icon.classList.toggle('open');
+}
+
+function playAnim(idx, state) {
+  const dots = document.getElementById(`dots-${idx}`);
+  dots.className = 'anim-dots';
+  void dots.offsetWidth; // force reflow
+  dots.classList.add(state);
+  setTimeout(() => {
+    dots.className = 'anim-dots';
+  }, 3000);
+}
+</script>
+
+</body>
+</html>
